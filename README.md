@@ -1,6 +1,3 @@
-> 🔒 **Confidential** — All files in this repository are classified as Confidential.  
-> 🔒 **Vertraulich** — Alle Dateien in diesem Repository unterliegen der Klassifizierung „Vertraulich“.
-
 # Analysis of Rest, compressed Rest and gRPC
 
 ## Mission statement
