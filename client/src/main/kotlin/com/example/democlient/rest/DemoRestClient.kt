@@ -105,17 +105,16 @@ class DemoRestClient {
     private fun handleEncodedResponse(response: RestClient.RequestHeadersSpec.ConvertibleClientHttpResponse): LargeResponse? {
         var result: LargeResponse? = null
         val responseContent = response.body.readAllBytes()
-        logger.info("Response content length: ${responseContent.size} bytes")
-        if (response.headers.get(HttpHeaders.CONTENT_ENCODING)?.contains("gzip") == true) {
+        val contentEncoding = response.headers.get(HttpHeaders.CONTENT_ENCODING)
+        logger.info("Response body: ${responseContent.size} bytes, Content-Encoding: ${contentEncoding ?: "(none)"}")
+        if (contentEncoding?.contains("gzip") == true) {
             result = this.jsonMapper.readValue(GZIPInputStream(ByteArrayInputStream( responseContent)), LargeResponse::class.java)
-        } else if (response.headers.get(HttpHeaders.CONTENT_ENCODING)?.contains("deflate") == true) {
+        } else if (contentEncoding?.contains("deflate") == true) {
             result = this.jsonMapper.readValue(DeflaterInputStream(ByteArrayInputStream( responseContent)), LargeResponse::class.java)
-        } else if (response.headers.get(HttpHeaders.CONTENT_ENCODING) == null || response.headers.get(HttpHeaders.CONTENT_ENCODING)
-                ?.isEmpty() == true
-        ) {
+        } else if (contentEncoding == null || contentEncoding.isEmpty()) {
             result = this.jsonMapper.readValue(responseContent, LargeResponse::class.java)
         } else {
-            throw IllegalStateException("Unsupported content encoding: ${response.headers.get(HttpHeaders.CONTENT_ENCODING)}")
+            throw IllegalStateException("Unsupported content encoding: $contentEncoding")
         }
         return result
     }
