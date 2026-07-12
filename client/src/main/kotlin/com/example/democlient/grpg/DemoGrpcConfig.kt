@@ -16,12 +16,14 @@ limitations under the License.
 package com.example.democlient.grpg
 
 import com.example.democlient.rpc.LargeResponseProviderGrpc
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.grpc.client.GrpcChannelFactory
 
 
 @Configuration
+@ConditionalOnProperty(prefix = "spring.grpc.client", name = ["enabled"], havingValue = "true", matchIfMissing = true)
 class DemoGrpcConfig {
     @Bean
     fun stub(channels: GrpcChannelFactory): LargeResponseProviderGrpc.LargeResponseProviderBlockingStub? {

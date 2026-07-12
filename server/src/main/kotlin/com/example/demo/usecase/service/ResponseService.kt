@@ -20,7 +20,7 @@ import com.example.demo.domain.dto.LargeResponse
 import org.apache.catalina.connector.Connector
 import org.apache.coyote.http2.Http2Protocol
 import org.slf4j.LoggerFactory
-import org.springframework.boot.web.embedded.tomcat.TomcatConnectorCustomizer
+import org.springframework.boot.tomcat.TomcatConnectorCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.stereotype.Service
 import kotlin.random.Random

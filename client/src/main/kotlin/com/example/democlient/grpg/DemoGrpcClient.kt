@@ -19,11 +19,14 @@ import com.example.democlient.rpc.Empty
 import com.example.democlient.rpc.LargeResponse
 import com.example.democlient.rpc.LargeResponseProviderGrpc
 import org.slf4j.LoggerFactory
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 
+
 @Service
+@ConditionalOnProperty(prefix = "spring.grpc.client", name = ["enabled"], havingValue = "true", matchIfMissing = true)
 class DemoGrpcClient(val provider: LargeResponseProviderGrpc.LargeResponseProviderBlockingStub) {
     val logger = LoggerFactory.getLogger(DemoGrpcClient::class.java)
 

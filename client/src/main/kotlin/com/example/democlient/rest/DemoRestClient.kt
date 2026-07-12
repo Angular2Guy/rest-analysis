@@ -15,17 +15,15 @@ limitations under the License.
  */
 package com.example.democlient.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
-import com.fasterxml.jackson.module.kotlin.KotlinModule
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
-import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.http.HttpHeaders
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.kotlinModule
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.zip.DeflaterInputStream
@@ -34,9 +32,13 @@ import java.util.zip.GZIPOutputStream
 import kotlin.random.Random
 
 @Service
+@ConditionalOnProperty(prefix = "spring.grpc.client", name = ["enabled"], havingValue = "true", matchIfMissing = true)
 class DemoRestClient {
     val logger = LoggerFactory.getLogger(DemoRestClient::class.java)
-    val objectMapper = ObjectMapper().registerKotlinModule().registerModule(JavaTimeModule())
+    val jsonMapper = JsonMapper.builder()
+        .addModule(kotlinModule())
+        .findAndAddModules() // Finds other modules like JavaTimeModule automatically
+        .build()
     val restClient = RestClient.create();
 
     @EventListener
@@ -72,7 +74,7 @@ class DemoRestClient {
     fun postLargeResponseCompressed(): LargeResponse? {
         val outputStream = ByteArrayOutputStream()
         GZIPOutputStream(outputStream).use { gzipOutputStream ->
-            val json = this.objectMapper.writeValueAsString(this.createLargeResponse());
+            val json = this.jsonMapper.writeValueAsString(this.createLargeResponse());
             gzipOutputStream.write(json.toByteArray(), 0, json.toByteArray().size)
             gzipOutputStream.close()
         }
@@ -105,13 +107,13 @@ class DemoRestClient {
         val responseContent = response.body.readAllBytes()
         logger.info("Response content length: ${responseContent.size} bytes")
         if (response.headers.get(HttpHeaders.CONTENT_ENCODING)?.contains("gzip") == true) {
-            result = this.objectMapper.readValue(GZIPInputStream(ByteArrayInputStream( responseContent)), LargeResponse::class.java)
+            result = this.jsonMapper.readValue(GZIPInputStream(ByteArrayInputStream( responseContent)), LargeResponse::class.java)
         } else if (response.headers.get(HttpHeaders.CONTENT_ENCODING)?.contains("deflate") == true) {
-            result = this.objectMapper.readValue(DeflaterInputStream(ByteArrayInputStream( responseContent)), LargeResponse::class.java)
+            result = this.jsonMapper.readValue(DeflaterInputStream(ByteArrayInputStream( responseContent)), LargeResponse::class.java)
         } else if (response.headers.get(HttpHeaders.CONTENT_ENCODING) == null || response.headers.get(HttpHeaders.CONTENT_ENCODING)
                 ?.isEmpty() == true
         ) {
-            result = this.objectMapper.readValue(responseContent, LargeResponse::class.java)
+            result = this.jsonMapper.readValue(responseContent, LargeResponse::class.java)
         } else {
             throw IllegalStateException("Unsupported content encoding: ${response.headers.get(HttpHeaders.CONTENT_ENCODING)}")
         }

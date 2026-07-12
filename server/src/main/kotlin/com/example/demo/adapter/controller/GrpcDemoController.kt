@@ -15,11 +15,11 @@ limitations under the License.
  */
 package com.example.demo.adapter.controller
 
+import com.example.demo.rpc.Empty
+import com.example.demo.rpc.KeyValuePair
+import com.example.demo.rpc.LargeResponse
+import com.example.demo.rpc.LargeResponseProviderGrpc
 import com.example.demo.usecase.service.ResponseService
-import com.example.democlient.rpc.Empty
-import com.example.democlient.rpc.KeyValuePair
-import com.example.democlient.rpc.LargeResponse
-import com.example.democlient.rpc.LargeResponseProviderGrpc
 import io.grpc.stub.StreamObserver
 import org.springframework.grpc.server.service.GrpcService
 
